@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <title>Literature Harvester · 文献研究工作台</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" type="module"></script>
+</head>
+<body>
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6.5A4 4 0 0 0 8 4H4v14h4a4 4 0 0 1 4 2.5A4 4 0 0 1 16 18h4V4h-4a4 4 0 0 0-4 2.5v14"/><path d="M7 8h2m-2 4h2m6-4h2m-2 4h2"/></symbol>
+    <symbol id="icon-new" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M4.5 5.5h15v11h-8l-4 3v-3h-3v-11Z"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/><path class="knob" d="M9 6h.01m6 6h.01m-4 6h.01" stroke-width="4"/></symbol>
+    <symbol id="icon-left" viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="13" rx="2"/><path d="M9.5 6v12"/></symbol>
+    <symbol id="icon-right" viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="13" rx="2"/><path d="M14.5 6v12"/></symbol>
+    <symbol id="icon-results" viewBox="0 0 24 24"><path d="M9 7h9M9 12h9M9 17h9M6 7h.01M6 12h.01M6 17h.01"/></symbol>
+    <symbol id="icon-sources" viewBox="0 0 24 24"><path d="m3.5 8 8.5-4.5L20.5 8 12 12.5 3.5 8Zm0 4 8.5 4.5 8.5-4.5m-17 4 8.5 4.5 8.5-4.5"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="M12 19V5m-5 5 5-5 5 5"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">跳到研究对话</a>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="研究会话">
+      <div class="sidebar-head">
+        <div class="wordmark">
+          <span class="mark" aria-hidden="true"><svg class="icon"><use href="#icon-book"/></svg></span>
+          <span>Literature Harvester</span>
+        </div>
+        <button type="button" class="icon-button mobile-close" id="history-close" aria-label="关闭会话侧栏">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+      <button type="button" class="new-research" id="new-research">
+        <svg class="icon" aria-hidden="true"><use href="#icon-new"/></svg>新研究
+      </button>
+      <section class="sidebar-history" aria-labelledby="history-title">
+        <h2 id="history-title">研究会话</h2>
+        <p id="history-empty">暂无已保存会话</p>
+        <ul class="history-list" id="history-list"></ul>
+      </section>
+      <footer class="sidebar-foot">
+        <a class="settings-link" id="settings-link" href="/settings">
+          <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg>配置
+        </a>
+      </footer>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="session-heading">
+          <button type="button" class="icon-button history-toggle" id="history-toggle"
+            aria-label="打开会话侧栏" aria-controls="sidebar" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="#icon-left"/></svg>
+          </button>
+          <span id="session-title" class="session-title">新研究</span>
+        </div>
+        <div class="header-status">
+          <span class="run-status" id="run-status" role="status" hidden></span>
+          <a class="icon-button result-toggle" id="result-toggle" href="#papers" aria-label="查看文献结果" title="文献结果" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#icon-results"/></svg>
+          </a>
+          <button type="button" class="icon-button inspector-toggle" id="inspector-toggle" aria-label="证据覆盖"
+            title="证据覆盖" aria-controls="inspector" aria-expanded="false" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#icon-right"/></svg>
+            <span>证据覆盖</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <main class="chat-pane" id="main" tabindex="-1">
+          <div class="chat-scroll" id="chat-scroll">
+            <section class="home" id="home" aria-labelledby="page-title">
+              <div class="home-title">
+                <span class="home-mark" aria-hidden="true"><svg class="icon"><use href="#icon-book"/></svg></span>
+                <h1 id="page-title">开始一项文献研究</h1>
+              </div>
+              <p>描述研究需求，查看 Agent 如何检索、筛选并核实证据。</p>
+            </section>
+            <div class="conversation" id="conversation" hidden>
+              <article class="user-turn" id="user-turn" aria-label="你的研究需求" hidden>
+                <p id="user-request"></p>
+              </article>
+              <p class="pending-turn" id="pending-turn" role="status" hidden>正在读取研究会话…</p>
+              <section class="assistant-turn" id="assistant-turn" aria-label="Agent 的研究过程" hidden>
+                <div class="assistant-identity">
+                  <span class="assistant-mark" aria-hidden="true"><svg class="icon"><use href="#icon-book"/></svg></span>
+                  <strong>文献 Agent</strong>
+                </div>
+                <section class="workflow" aria-labelledby="workflow-title">
+                  <h2 id="workflow-title" class="sr-only">研究阶段</h2>
+                  <ol id="workflow-steps">
+                    <li data-state="current" aria-current="step"><strong>需求拆解</strong></li>
+                    <li><strong>检索计划</strong></li>
+                    <li><strong>检索与判断</strong></li>
+                    <li><strong>归并与导出</strong></li>
+                  </ol>
+                </section>
+                <section class="panel plan-panel" id="requirement-plan" aria-labelledby="plan-title">
+                  <header class="panel-heading">
+                    <div><h2 id="plan-title">需求拆解与检索计划</h2></div>
+                    <span class="tag" id="plan-origin" hidden></span>
+                  </header>
+                  <p class="empty-inline" id="plan-empty">正在形成研究目标、范围和子问题…</p>
+                  <p class="empty-inline field-hint" id="plan-save-status" role="status" hidden></p>
+                  <div class="plan-body" id="plan-body" hidden></div>
+                  <form class="plan-body" id="plan-editor" hidden></form>
+                </section>
+                <section class="panel" id="trajectory" aria-labelledby="trace-title">
+                  <header class="panel-heading trace-heading">
+                    <div><h2 id="trace-title">检索与判断</h2><p id="trace-caption">等待首轮检索。</p></div>
+                    <button type="button" id="resume" class="secondary-button" hidden>继续采集</button>
+                    <button type="button" id="continue-evidence" class="secondary-button" hidden>继续核读</button>
+                  </header>
+                  <section class="cnki-interaction" id="cnki-interaction" aria-labelledby="cnki-interaction-title" hidden>
+                    <h3 id="cnki-interaction-title" aria-live="polite"></h3>
+                    <p id="cnki-interaction-description"></p>
+                    <div class="cnki-interaction-actions">
+                      <button type="button" id="cnki-open-session" class="primary-button compact-button">打开知网会话浏览器</button>
+                      <button type="button" id="cnki-resume" class="secondary-button compact-button">处理完成，继续采集</button>
+                    </div>
+                    <p id="cnki-session-message" role="status" hidden></p>
+                  </section>
+                  <section class="source-workers" id="source-workers" aria-labelledby="source-workers-title" hidden>
+                    <h3 id="source-workers-title">来源子 Agent</h3>
+                    <ul class="source-worker-list" role="list"></ul>
+                  </section>
+                  <p class="empty-inline" id="trace-empty">暂无请求记录。</p>
+                  <ol id="decisions" class="trace-list" hidden></ol>
+                  <details id="request-details" class="request-details" open>
+                    <summary>来源请求日志</summary>
+                    <ol id="trace" class="trace-list"></ol>
+                  </details>
+                  <p class="error-text" role="alert" id="run-error" hidden></p>
+                </section>
+
+                <section class="panel" id="papers" aria-labelledby="work-title">
+                  <header class="panel-heading work-heading">
+                    <div><h2 id="work-title"><span id="work-heading-label">文献结果</span> <span id="result-count" class="result-count"></span></h2></div>
+                    <div class="work-tools" id="work-tools">
+                      <label class="field" for="screening-filter" id="screening-field" hidden>
+                        <span class="sr-only">筛选研究结果</span>
+                        <select id="screening-filter">
+                          <option value="all">全部候选</option><option value="included">已纳入</option>
+                          <option value="excluded">已排除</option><option value="uncertain">待核验</option>
+                          <option value="pending">待筛选</option>
+                        </select>
+                      </label>
+                      <div class="export-actions" aria-label="导出文献">
+                        <a class="secondary-button" id="export-bib" aria-disabled="true">BibTeX</a>
+                        <a class="secondary-button" id="export-json" aria-disabled="true">JSONL</a>
+                      </div>
+                    </div>
+                  </header>
+                  <div class="ranked-summary" id="ranked-summary" hidden></div>
+                  <ol class="ranked-papers" id="ranked-papers" role="list" hidden></ol>
+                  <details class="work-disclosure" id="candidate-pool" hidden>
+                    <summary>候选池 <span class="work-disclosure-count"></span></summary>
+                    <div class="candidate-tools" id="candidate-tools" hidden></div>
+                  </details>
+                  <div id="candidate-results">
+                    <div class="result-empty" id="results-empty">
+                      <span class="empty-paper" aria-hidden="true"></span>
+                      <p>采集到的作品组会显示在这里。</p>
+                    </div>
+                    <div class="table-wrap" id="table-wrap" hidden>
+                      <table class="work-table">
+                        <thead><tr><th scope="col">论文</th><th scope="col">年份</th><th scope="col">版本</th><th scope="col">PDF</th></tr></thead>
+                        <tbody id="works"></tbody>
+                      </table>
+                    </div>
+                    <details class="work-disclosure" id="work-uncertain" hidden>
+                      <summary>待核验 <span class="work-disclosure-count"></span></summary>
+                      <div class="table-wrap">
+                        <table class="work-table">
+                          <thead><tr><th scope="col">论文</th><th scope="col">年份</th><th scope="col">版本</th><th scope="col">PDF</th></tr></thead>
+                          <tbody></tbody>
+                        </table>
+                      </div>
+                    </details>
+                    <details class="work-disclosure" id="work-excluded" hidden>
+                      <summary>已排除 <span class="work-disclosure-count"></span></summary>
+                      <div class="table-wrap">
+                        <table class="work-table">
+                          <thead><tr><th scope="col">论文</th><th scope="col">年份</th><th scope="col">版本</th><th scope="col">PDF</th></tr></thead>
+                          <tbody></tbody>
+                        </table>
+                      </div>
+                    </details>
+                  </div>
+                </section>
+              </section>
+            </div>
+          </div>
+
+          <section class="composer" id="research-task" aria-label="发起研究">
+            <form id="run-form">
+              <label for="topic" class="sr-only">研究需求</label>
+              <textarea id="topic" name="topic" rows="2" maxlength="3000" required
+                placeholder="例如，调研 RAG 中长文档切分策略的对照实验。"></textarea>
+              <div class="composer-toolbar">
+                <div class="composer-options">
+                  <fieldset class="form-fields">
+                    <legend class="sr-only">执行模式</legend>
+                    <div class="segmented" aria-describedby="mode-hint">
+                      <label><input type="radio" name="mode" value="normal" checked><span>直接研究</span></label>
+                      <label><input type="radio" name="mode" value="plan"><span>计划模式</span></label>
+                    </div>
+                  </fieldset>
+                  <div class="composer-source-picker" id="composer-source-picker">
+                    <button type="button" id="composer-sources" class="secondary-button composer-source-button"
+                      aria-expanded="false" aria-controls="composer-source-panel" disabled>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-sources"/></svg>
+                      <span>检索来源</span><span id="composer-source-count" class="composer-source-count" hidden></span>
+                    </button>
+                    <fieldset class="composer-source-panel" id="composer-source-panel" hidden>
+                      <legend class="sr-only">选择本次研究的检索来源</legend>
+                      <p>首轮查询全部所选来源，后续按证据补查。</p>
+                      <div id="composer-source-options" class="composer-source-options"></div>
+                    </fieldset>
+                  </div>
+                  <span class="field-hint" id="mode-hint">直接检索，关键范围有歧义时先确认。</span>
+                </div>
+                <button class="primary-button send-button" type="submit" id="start">
+                  <span id="start-label">发送</span><svg class="icon" aria-hidden="true"><use href="#icon-send"/></svg>
+                </button>
+              </div>
+              <div id="composer-source-load-error" class="composer-source-load-error error-text" hidden>
+                <span role="status">无法读取检索来源。</span>
+                <button type="button" id="composer-source-retry" class="quiet-button">重试</button>
+              </div>
+              <p id="composer-source-error" role="status" class="error-text" hidden>请至少选择一个检索来源。</p>
+              <p id="form-error" role="alert" class="error-text" hidden></p>
+            </form>
+            <div class="composer-footer">
+              <a class="model-status" id="model-status" href="/settings" hidden></a>
+              <p id="plan-note" role="status" hidden></p>
+            </div>
+          </section>
+        </main>
+
+        <aside class="status-pane" id="inspector" aria-labelledby="coverage-title" hidden>
+          <div class="inspector-heading">
+            <button type="button" class="icon-button" id="inspector-close" aria-label="关闭证据覆盖">
+              <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+            </button>
+          </div>
+          <section class="panel coverage-panel" id="coverage-map" aria-labelledby="coverage-title">
+            <header class="panel-heading">
+              <div><h2 id="coverage-title">证据覆盖</h2><p id="coverage-subtitle">子问题、证据及缺口</p></div>
+              <span class="tag" id="coverage-mode">待构建</span>
+            </header>
+            <div class="coverage-summary" id="coverage-summary" hidden>
+              <div>
+                <span class="metric"><strong id="work-count">0</strong><span id="target-count"></span></span>
+                <span class="metric-label" id="coverage-work-label">纳入作品组</span>
+              </div>
+              <div>
+                <span class="metric"><strong id="covered-count">0</strong><span id="years-count"></span></span>
+                <span class="metric-label" id="coverage-metric-label">已有支持的必答项</span>
+              </div>
+            </div>
+            <label class="field coverage-round-field" id="coverage-round-field" for="coverage-round" hidden>
+              <span>覆盖快照</span><select id="coverage-round"></select>
+            </label>
+            <p class="empty-inline" id="coverage-empty">研究计划生成后，子问题和待寻找的证据会出现在这里。</p>
+            <div id="coverage"></div>
+            <p class="coverage-note" id="coverage-note" hidden></p>
+            <div id="coverage-breakdown" hidden></div>
+          </section>
+
+        </aside>
+      </div>
+    </div>
+    <button type="button" class="drawer-scrim" id="drawer-scrim" aria-label="关闭侧栏" tabindex="-1" hidden></button>
+  </div>
+
+  <dialog id="source-worker-dialog" aria-labelledby="source-worker-dialog-title">
+    <header class="dialog-heading source-worker-dialog-heading">
+      <div>
+        <p class="dialog-label">来源子 Agent</p>
+        <h2 id="source-worker-dialog-title"></h2>
+        <div class="source-worker-dialog-meta">
+          <span class="source-worker-status"></span>
+          <span class="source-worker-count"></span>
+        </div>
+      </div>
+      <form method="dialog"><button class="close-button" aria-label="关闭来源详情" autofocus>×</button></form>
+    </header>
+    <div class="source-worker-body"></div>
+  </dialog>
+
+  <dialog id="paper-dialog" aria-labelledby="paper-title">
+    <div class="dialog-inner">
+      <header class="dialog-heading">
+        <div><p class="dialog-label" id="dialog-label">论文详情</p><h2 id="paper-title"></h2></div>
+        <form method="dialog"><button class="close-button" aria-label="关闭论文详情">×</button></form>
+      </header>
+      <div id="paper-content"></div>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "literature-harvester"
+version = "0.1.0"
+description = "A local workbench for coverage-driven literature collection."
+readme = "README.md"
+license-files = ["LICENSE-SearchOS", "LICENSE-DeepSeek-Harness"]
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.30,<1",
+    "httpx[socks]>=0.28,<1",
+    "pypdf[crypto]>=6,<8",
+    "playwright>=1.51,<2",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+include = ["harvester*"]
+
+[tool.setuptools.package-data]
+harvester = ["static/*"]
